@@ -1,0 +1,40 @@
+{
+  "schema": "PAP2676_SUCCESSOR_PREPARATION_V1",
+  "state": "HOLD_NO_EXECUTION_AUTHORITY",
+  "repository": "vmtct/pino-team-os",
+  "repoId": 1330753990,
+  "candidate": "0d52c530b383a1c37c4e8bce1d2ac77c22e5ba94",
+  "parent": "48483eb02b309cd839b83c454fdb4b840bae83e5",
+  "mainBase": "cac3bda8a2648f4b5134c84241e0034ea5b1b9e2",
+  "tree": "05e8555cd761b5a559ac41cbc55e6cb437ed45d7",
+  "branch": "pap2676-combined-staff-m1b-tdd-0d52c53",
+  "priorPreparation": "1492c6bcc4f9a7bc7de5f75e08db5ef3e07e059415efed8f519668424f822899",
+  "registration": {
+    "ledgerRow": 330,
+    "trigger": "c53ef8a0-d035-4536-9393-aac1fcf1d40e",
+    "modifiedOn": "2026-12-11T12:57:33.126Z"
+  },
+  "ci": {
+    "run": 48789973888,
+    "workflow": 338354422,
+    "attempt": 1,
+    "actor": "vmtct",
+    "artifact": 16524983763,
+    "archiveSize": 294,
+    "archiveDigest": "e457ded8056e02959fd742b0849ebb481f208921f850a38cb4c945b066a3a645",
+    "buildDigest": "e18af56fe0b05560d8fb15d0ac2b58f5ea61f3471c3c54b867c32d8b1702ad10",
+    "proofDigest": "c9b0daaf0ef1df6cdf809295d6d39a71a28bffebc1301d4b3a243794a2a9acd0",
+    "workflowDigest": "d4199dbe4e8119e858f1f46da75c3f83b77154cd8e8a3d661ec25c2fa8ab202a",
+    "dispatchLedgerRow": 336,
+    "qualificationLedgerRow": 338
+  },
+  "local": {
+    "buildDigest": "63c5009e1b103039803b12c668b5e92b8022bd24ef81beb6e2dcda8e5245bbbf",
+    "proofDigest": "6b2ca85c4226abae88d1c22cf04bcb05b36c05ff485a55506c974bdcbd45164e",
+    "route": "app/ho/staff/page.js",
+    "buildPid": 11024,
+    "ledgerRow": 341
+  },
+  "baseConfig": "f83b61a89086265a1fc02a1a8ce8c2a87e7050f5aa4beac846e6617eb9eed100",
+  "scope": "Preparation evidence only; no authority; independent admission required; actual immutable package not yet produced."
+}

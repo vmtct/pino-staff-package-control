@@ -1,0 +1,33 @@
+{
+  "schema": "PAP2676_CONTROL_BOOTSTRAP_TARGET_V1",
+  "state": "HOLD_UNBOUND",
+  "controlTarget": {
+    "repository": "vmtct/pino-staff-package-control",
+    "repositoryId": 1492808654,
+    "private": true,
+    "defaultBranch": "pap2676-control-main"
+  },
+  "observed": {
+    "repositoryId": 1492808654,
+    "private": true,
+    "branches": 0,
+    "workflows": 0,
+    "runs": 0,
+    "defaultBranchMetadata": "main",
+    "receipt": "PAP2671-20261211-215921-CONTROL-REPO-PROVISION-RELEASE"
+  },
+  "product": {
+    "repository": "vmtct/pino-team-os",
+    "repositoryId": 1330753990,
+    "candidate": "0d52c530b383a1c37c4e8bce1d2ac77c22e5ba94",
+    "tree": "05e8555cd761b5a559ac41cbc55e6cb437ed45d7",
+    "run": 48789973888,
+    "artifact": 16524983763
+  },
+  "sourceInventory": "6d1021c0503c82d1d4e866d1165efd18a9fbe78558253ebced0cdd74471fbde2",
+  "controlHead": null,
+  "controlTree": null,
+  "workflowId": null,
+  "productRead": null,
+  "authorityDigest": null
+}

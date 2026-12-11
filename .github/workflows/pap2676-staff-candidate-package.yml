@@ -1,0 +1,32 @@
+# SOURCE-ONLY SPLIT REPO DESIGN. NOT A REGISTERED WORKFLOW.
+# New private control repository, exact ID/default branch and credential grants
+# are UNBOUND. No credential creation, access change or invocation is authorized.
+name: PAP-2676 split control package (inactive)
+on:
+  workflow_dispatch:
+    inputs:
+      admission_json:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pap2676-staff-candidate-package-isolated
+  cancel-in-progress: false
+jobs:
+  package:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Mandatory independent split-repo admission pending
+        run: |
+          echo 'HOLD: bind actual private control repo and exact native workflow identity, approved product read-only grant, source and CI artifact, isolated protected runner and external package verification.'
+          exit 1
+# Future control checkout: exact approved control SHA, persist-credentials false.
+# Future product checkout: vmtct/pino-team-os at 0d52c530b383a1c37c4e8bce1d2ac77c22e5ba94, persist-credentials false.
+# Product source/artifact read access must be independently granted and verified;
+# never substitute the control GITHUB_TOKEN or widen privileges automatically.
+# Future package manifest V2 binds actual control repo ID, workflow ID, tree,
+# workflow SHA, policy digest, attempt and exact product CI lineage.
+# Build once; package only; no upload to Cloudflare, merge, deploy or CD.

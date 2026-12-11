@@ -1,0 +1,14 @@
+{
+  "schema": "PAP2676_SPLIT_POLICY_UNBOUND_V1",
+  "state": "HOLD_UNBOUND",
+  "product": {
+    "repository": "vmtct/pino-team-os",
+    "repositoryId": 1330753990,
+    "candidate": "0d52c530b383a1c37c4e8bce1d2ac77c22e5ba94",
+    "tree": "05e8555cd761b5a559ac41cbc55e6cb437ed45d7"
+  },
+  "control": null,
+  "productRead": null,
+  "authorityDigest": null,
+  "productCIApprovalDigest": null
+}
