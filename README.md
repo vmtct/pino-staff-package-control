@@ -1,3 +1,7 @@
+## Current perimeter (2026-12-12): public metadata-only
+
+The repository is public by Founder decision. The earlier private-control design below is historical and remains fail-closed for a public repository. The current default branch is protected by the exact active native ruleset 29345676, without bypass actors. The registered manual workflow remains job-disabled; this repo is not a credential-bearing execution or artifact publication lane. No private product checkout, product credential use, private package, raw artifact, or sensitive logs may be placed in this public lane. A separate qualified private execution boundary is required. `public-control-boundary.mjs` verifies the current metadata-only perimeter; it never grants execution authority. Run its portable tests with `node --test scripts/pap2676/public-control-boundary.test.mjs`.
+
 # PINO Staff package control — source review only
 
 PAP-2676 + PAP-2418. This repository is an isolated control-source lane, not a product repository or deployment operator. It contains no product Git history, source checkout, credentials, real Staff data, or executable hosted workflow.
