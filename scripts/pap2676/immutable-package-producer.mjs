@@ -1,3 +1,4 @@
+import {safePackagePath} from './package-path-policy.mjs';
 // PAP-2676 source-only package producer; never builds, deploys, invokes a provider,
 // or grants admission. Future trusted producer must establish single-build lineage.
 import {createHash} from 'node:crypto';
@@ -13,7 +14,7 @@ const h64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x)&&!/^0+$/.test(x);
 const id=x=>Number.isSafeInteger(x)&&x>0;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const exact=(x,keys)=>{if(!obj(x)||Object.keys(x).sort().join('|')!==keys.slice().sort().join('|'))fail('SCHEMA')};
-const safe=p=>typeof p==='string'&&p.length<=300&&/^[A-Za-z0-9_.@+() -]+(?:\/[A-Za-z0-9_.@+() -]+)*$/.test(p)&&p.split('/').every(x=>x!=='.'&&x!=='..'&&!x.endsWith('.')&&!x.endsWith(' ')&&!/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(x));
+const safe=safePackagePath;
 const secret=p=>p.split('/').some(x=>/^(?:\.env(?:\.|$)|\.git$|\.npmrc$|\.dev\.vars(?:\.|$)|credentials(?:\.|$)|secrets(?:\.|$)|id_rsa(?:\.|$)|id_ed25519(?:\.|$))|(?:\.pem|\.p12|\.pfx|\.key)$/i.test(x));
 const MAX_FILE=128*1024*1024,MAX_TOTAL=500*1024*1024,MAX_COUNT=11999;
 function statDir(p){const s=lstatSync(p);if(!s.isDirectory()||s.isSymbolicLink())fail('DIRECTORY');if(resolve(realpathSync(p))!==resolve(p))fail('DIRECTORY_ALIAS')}
@@ -77,4 +78,10 @@ export function stagePackage(snapshot,output){
  const actual=inventory(scan(join(dst,'open-next'),join(dst,'next')));
  if(JSON.stringify(actual)!==JSON.stringify(snapshot.manifest.files)||!stableRead(join(dst,'package-manifest.json')).equals(snapshot.manifestBytes))fail('STAGED_DRIFT');
  return Object.freeze({state:'HOLD_STAGED_PACKAGE_NOT_ADMITTED',executable:false,manifestDigest:hash(snapshot.manifestBytes),fileCount:actual.length,buildDigest:snapshot.manifest.buildDigest,root:dst});
+}
+// Local evidence only; never synthesize a hosted control run or admission.
+export function inventoryLocalPackage(openRoot,nextRoot){
+ const a=inventory(scan(resolve(openRoot),resolve(nextRoot))),b=inventory(scan(resolve(openRoot),resolve(nextRoot)));
+ if(JSON.stringify(a)!==JSON.stringify(b))fail('INVENTORY_DRIFT');
+ return Object.freeze({state:'HOLD_PROTECTED_EXECUTION_ADMISSION',executable:false,files:a});
 }

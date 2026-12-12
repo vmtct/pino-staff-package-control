@@ -1,3 +1,4 @@
+import {safePackagePath,safePackageArchivePath} from './package-path-policy.mjs';
 // Offline-only candidate CI and package admission integration. Not a deploy operator.
 // Raw metadata in the tests is synthetic. A future protected executor must obtain
 // and authenticate provider responses itself, bind a separately approved run and
@@ -22,7 +23,7 @@ const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?(0xed
 const crc=b=>{let n=0xffffffff;for(const v of b)n=crcTable[(n^v)&255]^(n>>>8);return (n^0xffffffff)>>>0};
 // Strict, bounded single-disk ZIP reader. Reject unsupported format; never extract
 // files to disk, follow symlinks, or trust separate caller-provided extraction.
-export function readArtifactZip(bytes){
+export function readArtifactZip(bytes,{packageArchive=false}={}){
  if(!Buffer.isBuffer(bytes)||bytes.length<22||bytes.length>512*1024*1024)fail('ZIP_SIZE');
  const u16=o=>{if(o<0||o+2>bytes.length)fail('ZIP_BOUNDS');return bytes.readUInt16LE(o)};
  const u32=o=>{if(o<0||o+4>bytes.length)fail('ZIP_BOUNDS');return bytes.readUInt32LE(o)};
@@ -37,7 +38,7 @@ export function readArtifactZip(bytes){
   // Only UTF8 flag plus data descriptor allowed; no ZIP64, encryption, split files or symlinks.
   if((flags&~0x0808)!==0||![0,8].includes(method)||disk||((ext>>>16)&0xf000)===0xa000||size>128*1024*1024||compressed>bytes.length||stop>end||!nl||off+30>co)fail('ZIP_ENTRY');
   const raw=bytes.subarray(p+46,p+46+nl),name=raw.toString('utf8');
-  if(!Buffer.from(name).equals(raw)||!safePath(name)||names.has(name.toLowerCase()))fail('ZIP_PATH');
+  if(!Buffer.from(name).equals(raw)||!(packageArchive?safePackageArchivePath(name):safePath(name))||names.has(name.toLowerCase()))fail('ZIP_PATH');
   names.add(name.toLowerCase());
   // Reject arbitrary extra fields: allow only standard timestamp and Unix UID/GID metadata.
   function extras(start,len){let x=start;while(x<start+len){if(x+4>start+len)fail('ZIP_EXTRA');const k=u16(x),n=u16(x+2);if(![0x5455,0x7875,0x000a].includes(k)||x+4+n>start+len)fail('ZIP_EXTRA');x+=4+n}}
@@ -64,7 +65,7 @@ function checkRun(run,expected){
 }
 function checkArtifact(meta,run,name,bytes){
  if(!obj(meta)||!id(meta.id)||meta.name!==name||meta.expired!==false||meta.workflow_run?.id!==run.id||meta.workflow_run?.head_sha!==run.head_sha||!Buffer.isBuffer(bytes)||meta.size_in_bytes!==bytes.length||meta.digest!=='sha256:'+sha(bytes))fail('ARTIFACT');
- return readArtifactZip(bytes);
+ return readArtifactZip(bytes,{packageArchive:name==='pap2676-staff-candidate-package'});
 }
 function checkProof(p){exact(p,['schemaVersion','kind','digest']);if(p.schemaVersion!==1||p.kind!=='NEXT_BUILD_MANIFEST_SHA256'||!h64(p.digest))fail('PAP659');return p.digest}
 export function qualifyCandidateCI(input){
@@ -100,7 +101,7 @@ export function integrateStaffPreview(input,splitPolicy){
  if(splitIdentity&&Object.entries(splitIdentity).some(([k,v])=>m[k]!==v))fail('SPLIT_MANIFEST_IDENTITY');
  if(m.schema!==(split?'PAP2676_IMMUTABLE_PACKAGE_V2_SPLIT':'PAP2676_IMMUTABLE_PACKAGE_V1')||m.repository!==PIN.repository||m.candidate!==PIN.candidate||m.tree!==PIN.tree||m.controlHead!==a.controlHead||m.controlWorkflowDigest!==a.workflowDigest||m.runId!==a.runId||m.attempt!==a.attempt||m.candidateCIReceiptDigest!==ci.receiptDigest||!h64(m.buildDigest)||!Array.isArray(m.files)||!m.files.length||m.files.length!==files.size-1)fail('PACKAGE_MANIFEST');
  const seen=new Set();let previous='';
- for(const f of m.files){exact(f,['path','size','sha256']);if(!safePath(f.path)||f.path<=previous||seen.has(f.path)||!(f.path.startsWith('open-next/')||['next/build-manifest.json','next/pap659-build-provenance.json'].includes(f.path))||!h64(f.sha256)||!Number.isSafeInteger(f.size)||f.size<0||!files.has(f.path))fail('PACKAGE_FILE');const b=files.get(f.path);if(b.length!==f.size||sha(b)!==f.sha256)fail('PACKAGE_BYTES');seen.add(f.path);previous=f.path}
+ for(const f of m.files){exact(f,['path','size','sha256']);if(!safePackagePath(f.path)||f.path<=previous||seen.has(f.path)||!(f.path.startsWith('open-next/')||['next/build-manifest.json','next/pap659-build-provenance.json'].includes(f.path))||!h64(f.sha256)||!Number.isSafeInteger(f.size)||f.size<0||!files.has(f.path))fail('PACKAGE_FILE');const b=files.get(f.path);if(b.length!==f.size||sha(b)!==f.sha256)fail('PACKAGE_BYTES');seen.add(f.path);previous=f.path}
  const need=['open-next/worker.js','open-next/assets/pap659-build-provenance.json','next/build-manifest.json','next/pap659-build-provenance.json'];
  if(!need.every(x=>seen.has(x)&&files.get(x).length>0))fail('PACKAGE_REQUIRED_FILES');
  // The new build's actual manifest digest is not assumed equal to the earlier
